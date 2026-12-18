@@ -1,3 +1,5 @@
+# SplitEasy backend environment file
+server/.env
 # Logs
 logs
 *.log

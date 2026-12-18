@@ -1,61 +1,147 @@
-# SplitEasy — Week 1
+# SplitEasy – Trip Expenses Tracker
 
-A responsive React + Vite frontend for tracking shared group expenses. Data is stored in the browser using `localStorage`; no backend is required for Week 1.
+SplitEasy is a group expense management application developed as part of my internship project. It helps friends and groups manage shared expenses, track payments, and calculate individual balances.
+
+## Week 2 – Save the Data
+
+**Objective:** Connect the React frontend to an Express backend and MongoDB Atlas so that people and expenses remain saved even after refreshing the application.
+
+## Technologies Used
+
+- React.js
+- Vite
+- Node.js
+- Express.js
+- MongoDB Atlas
+- Mongoose
+- JavaScript
+- CSS
 
 ## Features
-- Create a group of 2–6 people
-- Add expenses with a description, amount and payer
-- View and delete expenses
-- Automatically calculate total spend and equal share per person
-- View each person's paid amount and balance (paid minus equal share)
-- Save group and expense data in the browser
-- Responsive layout for laptop and mobile
 
-## Run locally
-1. Install Node.js (LTS).
-2. Extract this project folder.
-3. Open a terminal in the project folder and run:
+- Add and manage group members.
+- Prevent duplicate people.
+- Delete group members and their associated expenses.
+- Add new expenses.
+- View recent expenses.
+- Edit existing expenses.
+- Delete expenses.
+- Calculate total group expenses.
+- Calculate equal shares and individual balances.
+- Store people and expenses in MongoDB Atlas.
+- Preserve data after page refresh.
+- Validate expense descriptions, amounts, and selected people.
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+## Project Structure
 
-4. Open the local URL shown by Vite (usually `http://localhost:5173`).
-
-## Build check
-```bash
-npm run build
+```text
+SplitEasy_Week1_Project/
+├── server/
+│   ├── models/
+│   │   ├── Person.js
+│   │   └── Expense.js
+│   ├── routes/
+│   │   ├── personRoutes.js
+│   │   └── expenseRoutes.js
+│   ├── .env
+│   ├── server.js
+│   └── package.json
+├── src/
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── styles.css
+├── index.html
+├── package.json
+├── vite.config.js
+├── .gitignore
+└── README.md
 ```
 
-## Test the required example
-The app starts with:
-- Aman paid ₹900 for Dinner
-- Riya paid ₹300 for Snacks
-- Karan paid ₹0
+## API Endpoints
 
-Expected:
-- Total = ₹1,200
-- Equal share = ₹400
-- Aman balance = +₹500 (gets back)
-- Riya balance = -₹100 (owes)
-- Karan balance = -₹400 (owes)
+### People API
 
-Delete the sample expenses and add your own to try the app.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/people` | Get all people |
+| POST | `/api/people` | Add a person |
+| DELETE | `/api/people/:id` | Delete a person |
 
-## Deploy to Vercel
-1. Push this project to a **public GitHub repository**.
-2. Sign in to Vercel and choose **Add New → Project**.
-3. Import the GitHub repository.
-4. Keep the defaults: Framework preset **Vite**, Build command `npm run build`, Output directory `dist`.
-5. Select **Deploy** and copy the live URL.
+### Expenses API
 
-Netlify alternative: import the public GitHub repository, use `npm run build` as the build command and `dist` as the publish directory.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/expenses` | Get all expenses |
+| POST | `/api/expenses` | Add an expense |
+| PUT | `/api/expenses/:id` | Update an expense |
+| DELETE | `/api/expenses/:id` | Delete an expense |
 
-## Week 1 submission checklist
-- [ ] Live Vercel or Netlify URL
-- [ ] Public GitHub repository URL
-- [ ] 30-second screen recording showing group, expense form, expense list, totals and balances
-- [ ] Submit both links through the Week 1 submission form linked in the internship email
+## Installation and Setup
 
-The app implements the Week 1 required scope. The optional per-expense participant selection stretch goal is not included yet.
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/happysinghrajput8910-hue/spliteasy-brahmanand.git
+cd spliteasy-brahmanand
+```
+
+### 2. Install frontend dependencies
+
+```bash
+npm install
+```
+
+### 3. Install backend dependencies
+
+```bash
+cd server
+npm install
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file inside the `server` folder:
+
+```env
+MONGO_URI=your_mongodb_connection_string
+PORT=5000
+```
+
+Never upload your actual `.env` file to GitHub.
+
+### 5. Start the backend
+
+From the `server` folder:
+
+```bash
+npm run dev
+```
+
+### 6. Start the frontend
+
+Open another terminal in the project root:
+
+```bash
+npm run dev
+```
+
+## Week 2 Testing
+
+- MongoDB Atlas connection verified.
+- People CRUD operations tested.
+- Expense CRUD operations tested.
+- Duplicate person validation tested.
+- Invalid expense amount validation tested.
+- Unknown person validation tested.
+- Data persistence after refreshing verified.
+- React frontend and Express backend integration verified.
+
+## Developer
+
+**Brahmanand Singh**
+
+GitHub: https://github.com/happysinghrajput8910-hue
+
+## Project Status
+
+Week 2 – Backend integration and MongoDB data persistence completed and tested.
