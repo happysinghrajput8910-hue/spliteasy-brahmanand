@@ -46,6 +46,12 @@ export default function App() {
   )
   const [expensesLoading, setExpensesLoading] = useState(false)
 
+  // Settlement states
+  const [settlements, setSettlements] = useState([])
+  const [settlementsLoading, setSettlementsLoading] = useState(false)
+  const [settlementError, setSettlementError] = useState('')
+  const [settlementsLoaded, setSettlementsLoaded] = useState(false)
+
   // Group states
   const [groupName, setGroupName] = useState('')
   const [members, setMembers] = useState('')
@@ -110,8 +116,15 @@ export default function App() {
   useEffect(() => {
     if (!selectedGroup) {
       setExpenses([])
+      setSettlements([])
+      setSettlementsLoaded(false)
+      setSettlementError('')
       return
     }
+
+    setSettlements([])
+    setSettlementsLoaded(false)
+    setSettlementError('')
 
     async function loadExpenses() {
       setExpensesLoading(true)
@@ -332,6 +345,8 @@ export default function App() {
       }
 
       setExpenses((previous) => [result.data, ...previous])
+      setSettlementsLoaded(false)
+      setSettlements([])
 
       setExpenseDescription('')
       setExpenseAmount('')
@@ -383,12 +398,55 @@ export default function App() {
       setExpenses((previous) =>
         previous.filter((expense) => expense._id !== expenseId)
       )
+      setSettlementsLoaded(false)
+      setSettlements([])
 
       setNotice('Expense deleted successfully!')
     } catch (error) {
       setNotice(error.message)
     } finally {
       setLoading(false)
+    }
+  }
+
+
+  // Calculate settlements for the selected group
+  async function loadSettlements() {
+    if (!selectedGroup) return
+
+    try {
+      setSettlementsLoading(true)
+      setSettlementError('')
+      setSettlementsLoaded(false)
+
+      const token = localStorage.getItem('spliteasy-token')
+      const response = await fetch(
+        `${GROUP_URL}/${selectedGroup._id}/settlements`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      const result = await response.json()
+
+      if (response.status === 401) {
+        logout()
+        setNotice('Your session has expired. Please login again.')
+        return
+      }
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Could not calculate settlements.')
+      }
+
+      setSettlements(Array.isArray(result.settlements) ? result.settlements : [])
+      setSettlementsLoaded(true)
+    } catch (error) {
+      setSettlementError(error.message || 'Could not calculate settlements.')
+    } finally {
+      setSettlementsLoading(false)
     }
   }
 
@@ -721,6 +779,54 @@ export default function App() {
                           </div>
                         ))}
                       </div>
+                    )}
+                  </div>
+
+                  <div className="panel" style={{ marginTop: '20px' }}>
+                    <h3>Settle Up</h3>
+                    <p className="panel-subtitle">
+                      Calculate who owes money to whom in {selectedGroup.name}.
+                    </p>
+
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={loadSettlements}
+                      disabled={settlementsLoading || expensesLoading}
+                    >
+                      {settlementsLoading ? 'Calculating...' : 'Calculate Settlements'}
+                    </button>
+
+                    {settlementError && (
+                      <p className="notice" role="alert">
+                        {settlementError}
+                      </p>
+                    )}
+
+                    {settlementsLoaded && (
+                      settlements.length === 0 ? (
+                        <div className="empty-state">
+                          <strong>All Settled!</strong>
+                          <p>Everyone has paid their fair share.</p>
+                        </div>
+                      ) : (
+                        <div className="groups-list">
+                          {settlements.map((payment, index) => (
+                            <div className="group-card" key={`${payment.from}-${payment.to}-${index}`}>
+                              <div className="group-card-icon">
+                                <Wallet size={19} />
+                              </div>
+                              <div className="group-card-info">
+                                <strong>{payment.from} pays {payment.to}</strong>
+                                <span>Pending payment</span>
+                              </div>
+                              <strong>
+                                ₹{Number(payment.amount).toFixed(2)}
+                              </strong>
+                            </div>
+                          ))}
+                        </div>
+                      )
                     )}
                   </div>
                 </div>

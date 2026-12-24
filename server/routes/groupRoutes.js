@@ -1,7 +1,11 @@
 
 const express = require('express');
+const mongoose = require('mongoose');
+
 const Group = require('../models/Group');
+const Expense = require('../models/Expense');
 const authMiddleware = require('../middleware/authMiddleware');
+const calculateSettlements = require('../utils/settlementCalculator');
 
 const router = express.Router();
 
@@ -77,6 +81,62 @@ router.get('/', authMiddleware, async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Failed to fetch groups.'
+    });
+  }
+});
+
+// Get settlement details for a specific group
+router.get('/:groupId/settlements', authMiddleware, async (req, res) => {
+  try {
+    const { groupId } = req.params;
+
+    // Validate group ID
+    if (!mongoose.Types.ObjectId.isValid(groupId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid group ID.'
+      });
+    }
+
+    // Check group ownership
+    const group = await Group.findOne({
+      _id: groupId,
+      owner: req.user.id
+    });
+
+    if (!group) {
+      return res.status(404).json({
+        success: false,
+        message: 'Group not found or access denied.'
+      });
+    }
+
+    // Fetch all expenses belonging to this group
+    const expenses = await Expense.find({
+      group: groupId
+    });
+
+    // Calculate who owes whom
+    const settlements = calculateSettlements(
+      group.members,
+      expenses
+    );
+
+    res.status(200).json({
+      success: true,
+      groupName: group.name,
+      settlements,
+      message: settlements.length === 0
+        ? 'All settled!'
+        : 'Settlement details calculated successfully.'
+    });
+
+  } catch (error) {
+    console.error('Get Settlements Error:', error);
+
+    res.status(500).json({
+      success: false,
+      message: 'Failed to calculate settlements.'
     });
   }
 });
